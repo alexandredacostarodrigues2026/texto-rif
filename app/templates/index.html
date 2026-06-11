@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agente IA RIF</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --ink: #1f2933;
+        --muted: #667085;
+        --line: #d0d5dd;
+        --accent: #176b87;
+        --accent-strong: #0f5368;
+        --danger: #b42318;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        padding: 18px 28px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+      main {
+        width: min(1120px, calc(100% - 32px));
+        margin: 28px auto;
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 24px;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 20px;
+      }
+      h2 {
+        margin: 0 0 16px;
+        font-size: 16px;
+      }
+      label {
+        display: block;
+        margin: 14px 0 6px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      input[type="file"],
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        background: #fff;
+      }
+      button {
+        width: 100%;
+        margin-top: 18px;
+        border: 0;
+        border-radius: 6px;
+        padding: 12px 14px;
+        background: var(--accent);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover { background: var(--accent-strong); }
+      button:disabled { opacity: .55; cursor: wait; }
+      pre {
+        min-height: 420px;
+        max-height: 70vh;
+        overflow: auto;
+        margin: 0;
+        padding: 14px;
+        border-radius: 6px;
+        background: #101828;
+        color: #e4e7ec;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+      }
+      .status {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .error { color: var(--danger); }
+      @media (max-width: 860px) {
+        main { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Agente IA RIF</h1>
+    </header>
+    <main>
+      <section>
+        <h2>Gerar Relatorios</h2>
+        <form id="form">
+          <label for="comunicacoes">CSV Comunicacoes</label>
+          <input id="comunicacoes" name="comunicacoes_csv" type="file" accept=".csv" required />
+
+          <label for="envolvidos">CSV Envolvidos</label>
+          <input id="envolvidos" name="envolvidos_csv" type="file" accept=".csv" required />
+
+          <label for="ocorrencias">CSV Ocorrencias</label>
+          <input id="ocorrencias" name="ocorrencias_csv" type="file" accept=".csv" required />
+
+          <label for="banco">Banco</label>
+          <select id="banco" name="banco" disabled>
+            <option>Banco do Brasil</option>
+          </select>
+
+          <button id="submit" type="submit">Gerar Relatorios</button>
+          <div id="status" class="status">Aguardando arquivos.</div>
+        </form>
+      </section>
+      <section>
+        <h2>Resultado</h2>
+        <pre id="result">{}</pre>
+      </section>
+    </main>
+    <script>
+      const form = document.querySelector("#form");
+      const statusEl = document.querySelector("#status");
+      const resultEl = document.querySelector("#result");
+      const button = document.querySelector("#submit");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        statusEl.className = "status";
+        statusEl.textContent = "Gerando relatorios...";
+        resultEl.textContent = "{}";
+        try {
+          const response = await fetch("/processar", {
+            method: "POST",
+            body: new FormData(form),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || "Falha no processamento");
+          }
+          resultEl.textContent = JSON.stringify(data, null, 2);
+          statusEl.textContent = "Relatorios gerados.";
+        } catch (error) {
+          statusEl.className = "status error";
+          statusEl.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+outputs/
+uploads/
+modelos/
+
+# Dados e documentos RIF reais
+*.csv
+*.docx
+*.pdf
+*.rar
+bb/
+Concluidos/
+nu/
+comunicante.txt
